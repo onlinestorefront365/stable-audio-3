@@ -94,6 +94,19 @@ loudness match to 0.003 dB, spectral centroid is 244 vs 245 Hz, and mean per-ban
 - **License.** Serving these weights to every visitor redistributes them; check the Stability AI
   Community License first.
 
+## Long-form: 3-minute songs from the small model
+
+The small DiTs render at most 2 minutes. `long_form.py` builds a 3-minute song from three 120 s
+continuation passes: each later pass keeps the previous 60 s as context (inpainting
+`local_add_cond` + paste-back) and generates only the new part. Intermediate passes drop their
+last 30 s, because the model writes an ending at the end of each window; only the final ending is
+kept.
+
+Native run (4 threads, same VM): passes of 28 s (cold), 10 s and 11 s, plus 7 s to decode 3 minutes.
+Loudness stays within about 1 dB across the seams at 90 s and 120 s, and the song fades out at 3:00.
+In the browser each 120 s pass runs on the `s1292` rung (41.5 s on this VM), so a 3-minute song is
+an estimated ~2.4 minutes of compute there. That's extrapolated, not measured end to end.
+
 ## Reproduce
 
 ```bash
@@ -127,3 +140,4 @@ To try it on your own machine, run steps 1–2, start `node serve.mjs`, and open
 | `serve.mjs` | Static server with COOP/COEP and Range support, plus result upload |
 | `run_spike.mjs` | Playwright driver; samples renderer RSS, writes `out/result_*.json` and WAVs |
 | `compare_audio.py` | Spectrograms and stats, native vs browser |
+| `long_form.py` | 3-minute song from the small model via continuation passes (native) |
