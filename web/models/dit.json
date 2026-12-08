@@ -1,0 +1,14 @@
+{
+ "name": "dit",
+ "source": "https://huggingface.co/stabilityai/stable-audio-3-optimized/resolve/30cb2644da54bfa63275d1bc7f1fa67fc718680f/tflite/sa3-sm-music/dit_w8a8.tflite",
+ "header": "dit.header.bin",
+ "size": 498927872,
+ "sha256": "799479f178ed3b59d057946535876f4bb3db2adebb6dea96e1fa2cd7b6f0af44",
+ "segments": [
+  [
+   18176,
+   493088124,
+   5839744
+  ]
+ ]
+}

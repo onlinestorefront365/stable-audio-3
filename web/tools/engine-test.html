@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Engine test</title>
+<pre id="log"></pre>
+<script type="module">
+// Runs one generation through the real worker + service worker path and exposes the result
+// as window.__result (driven by web/tools/e2e_engine.mjs).
+import { ensureIsolation } from "../js/coi.js";
+const q = new URLSearchParams(location.search);
+const el = document.getElementById("log");
+const log = (m) => { el.textContent += m + "\n"; console.log("[engine-test] " + m); };
+const isolated = await ensureIsolation(new URL("../sw.js", import.meta.url));
+log(`isolated=${isolated} crossOriginIsolated=${self.crossOriginIsolated} cores=${navigator.hardwareConcurrency}`);
+const job = {
+  prompt: q.get("prompt") || "Uplifting indie pop instrumental with bright electric guitars, driving drums, warm bass and a catchy synth lead, 120 BPM",
+  duration: Number(q.get("duration") || 30),
+  seed: Number(q.get("seed") || 7),
+};
+const worker = new Worker(new URL("../js/engine-entry.js", import.meta.url));
+let last = "";
+const t0 = performance.now();
+worker.onerror = (e) => { log("worker error " + e.message); window.__result = { error: e.message }; };
+worker.onmessage = async ({ data }) => {
+  if (data.type === "ready") worker.postMessage({ type: "generate", job });
+  else if (data.type === "progress") {
+    const line = `${data.stage} ${Math.floor(data.frac * 10) * 10}% ${data.detail || ""}`;
+    if (line !== last) { last = line; log(`${((performance.now() - t0) / 1000).toFixed(1)}s ${line}`); }
+  } else if (data.type === "error") { log("ERROR " + data.message + "\n" + data.stack); window.__result = { error: data.message }; }
+  else if (data.type === "done") {
+    if (q.get("upload")) await fetch(`/__upload/${q.get("upload")}`, { method: "POST", body: data.wav });
+    window.__result = { timings: data.timings, peak: data.peak, frames: data.frames, threads: data.threads, wavBytes: data.wav.size, isolated: self.crossOriginIsolated };
+    log("done " + JSON.stringify(window.__result));
+    worker.terminate();
+  }
+};
+</script>

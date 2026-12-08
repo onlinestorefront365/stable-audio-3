@@ -1,0 +1,19 @@
+{
+ "name": "dec",
+ "source": "https://huggingface.co/stabilityai/stable-audio-3-optimized/resolve/30cb2644da54bfa63275d1bc7f1fa67fc718680f/tflite/same-s/dec_w8a8.tflite",
+ "header": "dec.header.bin",
+ "size": 73047872,
+ "sha256": "83625a02321d4b0bd25e6c01586c3895cb287c864d7c956516785ec62a41f631",
+ "segments": [
+  [
+   32384,
+   1179896,
+   993408
+  ],
+  [
+   14387904,
+   70874500,
+   2173312
+  ]
+ ]
+}
